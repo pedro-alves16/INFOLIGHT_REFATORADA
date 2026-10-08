@@ -16,6 +16,6 @@ export async function renderComponent(containerId, componentPath) {
 
 // Executa a injeção dos componentes na inicialização do script
 document.addEventListener("DOMContentLoaded", () => {
-  renderComponent("header-container", "/html/components/header.html");
-  renderComponent("sidebar-container", "/html/components/sidebar.html");
+  renderComponent("header-container", "/pages/shared/components/header.html");
+  renderComponent("sidebar-container", "/pages/shared/components/sidebar.html");
 });

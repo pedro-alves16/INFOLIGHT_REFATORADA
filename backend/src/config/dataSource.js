@@ -4,7 +4,6 @@ import { billSchema } from "../model/entities/billModel.js";
 import dotenv from "dotenv";
 
 dotenv.config();
-console.log(process.env.DATABASE_URL);
 
 const dataSource = new typeorm.DataSource({
   type: "postgres",

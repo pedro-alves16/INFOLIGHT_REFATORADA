@@ -17,18 +17,52 @@ function getAuthenticatedUserId(req, res) {
 
 //rota para criar usuario
 userRouter.post("/users/create", async (req, res) => {
-  const userRepository = dataSource.getRepository(userSchema);
+  try {
+    if (!dataSource.isInitialized) {
+      return res.status(503).json({
+        error: "O serviço de cadastro está indisponível no momento.",
+      });
+    }
 
-  const hasUser = await userRepository.findOneBy({ email: req.body.email });
+    const { userName, email, password } = req.body;
+    if (
+      typeof userName !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !userName.trim() ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({ error: "Preencha todos os campos." });
+    }
 
-  if (hasUser) {
-    res.json({ error: "usuário já cadastrado, faça Login!" });
-    return;
+    const userRepository = dataSource.getRepository(userSchema);
+    const hasUser = await userRepository.findOneBy({ email: email.trim() });
+
+    if (hasUser) {
+      return res.status(409).json({
+        error: "Este e-mail já está cadastrado. Faça login.",
+      });
+    }
+
+    const user = userRepository.create({
+      userName: userName.trim(),
+      email: email.trim(),
+      password,
+    });
+    const result = await userRepository.save(user);
+
+    return res.status(201).json({
+      id: result.id,
+      userName: result.userName,
+      email: result.email,
+    });
+  } catch (error) {
+    console.error("Falha ao criar usuário:", error.message);
+    return res.status(500).json({
+      error: "Não foi possível concluir o cadastro. Tente novamente.",
+    });
   }
-
-  const user = await userRepository.create(req.body);
-  const result = await userRepository.save(user);
-  return res.send(result);
 });
 
 // ALTERAÇÃO: removido o comentário antigo desta rota de login.

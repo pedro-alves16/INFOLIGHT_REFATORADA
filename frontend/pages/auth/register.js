@@ -3,6 +3,20 @@ const inputUser = document.getElementById("input_nome");
 const inputEmail = document.getElementById("input_email");
 const inputSenha = document.getElementById("input_password");
 
+function showMessage(message) {
+  if (typeof Toastify === "function") {
+    Toastify({
+      text: message,
+      className: "info",
+      style: { background: "#c0392b" },
+      position: "center",
+    }).showToast();
+    return;
+  }
+
+  window.alert(message);
+}
+
 botaoEnvio.addEventListener("click", async (e) => {
   e.preventDefault();
 
@@ -26,31 +40,29 @@ botaoEnvio.addEventListener("click", async (e) => {
     return;
   }
 
-  const res = await axios.post("/users/create", {
-    userName: inputUser.value,
-    email: inputEmail.value,
-    password: inputSenha.value,
-  });
+  botaoEnvio.disabled = true;
 
-  console.log("RESPOSTA COMPLETA:", res.data);
+  try {
+    const res = await axios.post("/users/create", {
+      userName: inputUser.value.trim(),
+      email: inputEmail.value.trim(),
+      password: inputSenha.value,
+    });
 
-  if (res.data.error) {
-    Toastify({
-      text: "Email já cadastrado, faça login",
-      className: "info",
-      style: {
-        background: "red",
-      },
-      position: "center",
-    }).showToast();
+    if (res.data.error) {
+      showMessage(res.data.error);
+      return;
+    }
 
-    inputEmail.value = "";
-    return;
-  } else {
-    console.log("nao existe userName");
+    window.location.href = "/users/login";
+  } catch (error) {
+    showMessage(
+      error.response?.data?.error ||
+        "Não foi possível criar a conta. Verifique sua conexão e tente novamente.",
+    );
+  } finally {
+    botaoEnvio.disabled = false;
   }
-
-  window.location.href = "/users/login";
 });
 
 function createError(input) {
