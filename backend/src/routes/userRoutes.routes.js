@@ -3,8 +3,88 @@ import { dataSource } from "../config/dataSource.js";
 import { userTest, User, userSchema } from "../model/entities/userModel.js";
 import { billSchema } from "../model/entities/billModel.js";
 import jwt from "jsonwebtoken";
+import multer from "multer";
+import { PDFParse } from "pdf-parse";
 
 const userRouter = express.Router();
+
+// Recebe o PDF em memória, limita o tamanho e aceita somente arquivos PDF.
+const uploadPdf = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, callback) => {
+    const isPdf = file.mimetype === "application/pdf" || /\.pdf$/i.test(file.originalname);
+    callback(isPdf ? null : new Error("Envie um arquivo PDF."), isPdf);
+  },
+});
+
+// Converte erros do upload em respostas HTTP claras para a dashboard.
+function processarUploadPdf(req, res, next) {
+  uploadPdf.single("arquivo")(req, res, (error) => {
+    if (!error) return next();
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ error: "O PDF deve ter no máximo 10 MB." });
+    }
+    return res.status(400).json({ error: error.message || "Não foi possível receber o PDF." });
+  });
+}
+
+function normalizarTexto(texto) {
+  return texto.replace(/\s+/g, " ").trim();
+}
+
+function converterValorBrasileiro(valor) {
+  const semSeparadorMilhar = valor.replace(/\./g, "").replace(",", ".");
+  const numero = Number(semSeparadorMilhar);
+  return Number.isFinite(numero) ? numero : null;
+}
+
+const mesesPorAbreviacao = {
+  jan: "01",
+  fev: "02",
+  mar: "03",
+  abr: "04",
+  mai: "05",
+  jun: "06",
+  jul: "07",
+  ago: "08",
+  set: "09",
+  out: "10",
+  nov: "11",
+  dez: "12",
+};
+
+function extrairDadosConta(texto) {
+  const textoNormalizado = normalizarTexto(texto);
+  const textoMinusculo = textoNormalizado.toLocaleLowerCase("pt-BR");
+  // A Light apresenta a referência e o total no formato "FEV/2026 ... R$ 288,19".
+  const resumoLight = textoMinusculo.match(
+    /\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\/(20\d{2})\s+\d{2}\/\d{2}\/20\d{2}\s+r\$\s*([\d.]+,\d{2})/,
+  );
+  // Mantém padrões alternativos para contas de outras distribuidoras.
+  const referencia = textoMinusculo.match(
+    /(?:refer[eê]ncia|m[eê]s de refer[eê]ncia|compet[eê]ncia)[^\d]{0,15}(0?[1-9]|1[0-2])[\/.-](20\d{2})/,
+  );
+  const data = textoMinusculo.match(/\b(0?[1-9]|[12]\d|3[01])[\/.-](0?[1-9]|1[0-2])[\/.-](20\d{2})\b/);
+  const mes = resumoLight
+    ? `${resumoLight[2]}-${mesesPorAbreviacao[resumoLight[1]]}`
+    : referencia
+    ? `${referencia[2]}-${referencia[1].padStart(2, "0")}`
+    : data
+      ? `${data[3]}-${data[2].padStart(2, "0")}`
+      : null;
+
+  // Prioriza o total do resumo da Light para não capturar impostos ou débitos anteriores.
+  const valorEncontrado = resumoLight || textoNormalizado.match(
+    /(?:total\s+a\s+pagar|valor\s+a\s+pagar|valor\s+total|total\s+da\s+fatura)[^\dR$]{0,20}R?\$?\s*([\d.]+,\d{2})/i,
+  );
+  const valor = valorEncontrado ? converterValorBrasileiro(resumoLight ? resumoLight[3] : valorEncontrado[1]) : null;
+  const bandeiraEncontrada = textoMinusculo.match(/bandeira(?:\s+tarif[aá]ria)?\s*[:\-]?\s*(verde|amarela|vermelha)/i);
+  // Quando o PDF não informa a bandeira, a interface permite corrigir o valor padrão.
+  const bandeira = bandeiraEncontrada ? bandeiraEncontrada[1].normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "verde";
+
+  return { mes, valor, bandeira };
+}
 
 function getAuthenticatedUserId(req, res) {
   if (!req.session.user?.id) {
@@ -13,6 +93,11 @@ function getAuthenticatedUserId(req, res) {
   }
 
   return req.session.user.id;
+}
+
+function requireAuthenticatedUser(req, res, next) {
+  if (!getAuthenticatedUserId(req, res)) return;
+  next();
 }
 
 //rota para criar usuario
@@ -115,6 +200,29 @@ userRouter.get("/contas", async (req, res) => {
   });
 
   res.json(contas);
+});
+
+// Extrai os dados do PDF sem salvar automaticamente: o usuário revisa antes de criar a conta.
+userRouter.post("/contas/importar-pdf", requireAuthenticatedUser, processarUploadPdf, async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "Selecione um arquivo PDF." });
+
+  const parser = new PDFParse({ data: req.file.buffer });
+  try {
+    const resultado = await parser.getText();
+    if (!resultado.text?.trim()) {
+      return res.status(422).json({ error: "Este PDF não contém texto selecionável para leitura." });
+    }
+    const dados = extrairDadosConta(resultado.text);
+    return res.json({
+      ...dados,
+      camposPendentes: ["mes", "valor"].filter((campo) => dados[campo] === null),
+    });
+  } catch (error) {
+    console.error("Falha ao ler conta em PDF:", error.message);
+    return res.status(422).json({ error: "Não foi possível ler este PDF. Confira se ele contém texto selecionável." });
+  } finally {
+    await parser.destroy();
+  }
 });
 
 userRouter.post("/contas", async (req, res) => {

@@ -96,6 +96,11 @@
               <select id="bandeiraConta" name="bandeira" required>
                 <option value="verde">Verde</option><option value="amarela">Amarela</option><option value="vermelha">Vermelha</option>
               </select>
+              <div class="importar-pdf">
+                <label for="arquivoContaPdf">Ler conta em PDF</label>
+                <input id="arquivoContaPdf" type="file" accept="application/pdf,.pdf" />
+                <small id="statusImportacaoPdf" aria-live="polite">Selecione um PDF para preencher os campos automaticamente.</small>
+              </div>
               <div class="dialog-acoes"><button class="botao-cancelar" id="cancelarDialog" type="button">Cancelar</button><button class="botao-salvar-conta" id="botaoSalvarConta" type="submit">Salvar conta</button></div>
             </form>
           </dialog>

@@ -9,6 +9,8 @@ const indicadorPagina = document.getElementById("indicadorPagina");
 const dialogEyebrow = document.getElementById("dialogEyebrow");
 const dialogTitulo = document.getElementById("dialogTitulo");
 const botaoSalvarConta = document.getElementById("botaoSalvarConta");
+const arquivoContaPdf = document.getElementById("arquivoContaPdf");
+const statusImportacaoPdf = document.getElementById("statusImportacaoPdf");
 const contas = [];
 let contaEmEdicaoId = null;
 
@@ -90,6 +92,9 @@ function abrirDialogParaAdicionar() {
   dialogEyebrow.textContent = "NOVA CONTA DE LUZ";
   dialogTitulo.textContent = "Adicionar conta";
   botaoSalvarConta.textContent = "Salvar conta";
+  arquivoContaPdf.value = "";
+  statusImportacaoPdf.textContent = "Selecione um PDF para preencher os campos automaticamente.";
+  statusImportacaoPdf.className = "";
   dialogConta.showModal();
 }
 
@@ -101,8 +106,53 @@ function abrirDialogParaEditar(conta) {
   dialogEyebrow.textContent = "EDITAR CONTA DE LUZ";
   dialogTitulo.textContent = "Editar conta";
   botaoSalvarConta.textContent = "Salvar alterações";
+  arquivoContaPdf.value = "";
+  statusImportacaoPdf.textContent = "Você também pode importar outro PDF para atualizar os campos.";
+  statusImportacaoPdf.className = "";
   dialogConta.showModal();
 }
+
+arquivoContaPdf.addEventListener("change", async () => {
+  const arquivo = arquivoContaPdf.files[0];
+  if (!arquivo) return;
+  if (arquivo.type !== "application/pdf" && !arquivo.name.toLowerCase().endsWith(".pdf")) {
+    statusImportacaoPdf.textContent = "Selecione um arquivo PDF válido.";
+    statusImportacaoPdf.className = "erro-importacao-pdf";
+    arquivoContaPdf.value = "";
+    return;
+  }
+
+  const dados = new FormData();
+  dados.append("arquivo", arquivo);
+  statusImportacaoPdf.textContent = "Lendo a conta...";
+  statusImportacaoPdf.className = "carregando-importacao-pdf";
+  try {
+    const resposta = await fetch("/contas/importar-pdf", {
+      method: "POST",
+      credentials: "same-origin",
+      body: dados,
+    });
+    if (resposta.status === 401) {
+      window.location.href = "/users/login";
+      return;
+    }
+    const resultado = await resposta.json();
+    if (!resposta.ok) throw new Error(resultado.error || "Não foi possível ler o PDF.");
+    if (resultado.mes) formConta.elements.mes.value = resultado.mes;
+    if (resultado.valor !== null) formConta.elements.valor.value = resultado.valor;
+    if (resultado.bandeira) formConta.elements.bandeira.value = resultado.bandeira;
+    if (resultado.camposPendentes.length) {
+      statusImportacaoPdf.textContent = "PDF lido. Confira e preencha os campos que não foram encontrados.";
+      statusImportacaoPdf.className = "alerta-importacao-pdf";
+    } else {
+      statusImportacaoPdf.textContent = "PDF lido. Confira os dados antes de salvar.";
+      statusImportacaoPdf.className = "sucesso-importacao-pdf";
+    }
+  } catch (error) {
+    statusImportacaoPdf.textContent = error.message;
+    statusImportacaoPdf.className = "erro-importacao-pdf";
+  }
+});
 
 document.querySelector(".botao-adicionar-conta").addEventListener("click", abrirDialogParaAdicionar);
 document.getElementById("fecharDialog").addEventListener("click", () => dialogConta.close());
@@ -175,5 +225,4 @@ formConta.addEventListener("submit", async (evento) => {
 // Fim da seção de envio dos dados preenchidos da conta de luz.
 
 carregarContas().catch(() => atualizarDashboard());
-
 
