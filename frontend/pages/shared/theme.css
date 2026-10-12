@@ -1,0 +1,227 @@
+/* VS Code-inspired dark theme shared by every page. */
+:root {
+  --dark-editor: #1e1e1e;
+  --dark-surface: #252526;
+  --dark-surface-raised: #2d2d30;
+  --dark-border: #3e3e42;
+  --dark-text: #d4d4d4;
+  --dark-muted: #9da0a6;
+  --dark-blue: #569cd6;
+  --dark-green: #4ec9b0;
+}
+
+html[data-theme="dark"],
+body[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body[data-theme="dark"] {
+  background: var(--dark-editor) !important;
+  color: var(--dark-text) !important;
+}
+
+body[data-theme="dark"] .theme-toggle {
+  background: var(--dark-surface-raised);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+.theme-toggle {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: auto;
+  height: auto;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #dce5df;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #40534c;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  font: 700 0.75rem "DM Sans", sans-serif;
+}
+
+.theme-toggle::before {
+  display: none !important;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1px);
+}
+
+body[data-theme="dark"] .header:not(.topbar),
+body[data-theme="dark"] header {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+body[data-theme="dark"] .title,
+body[data-theme="dark"] .titulo,
+body[data-theme="dark"] .text-div h1,
+body[data-theme="dark"] .titulo_caixa,
+body[data-theme="dark"] .titulo_fora,
+body[data-theme="dark"] .calculadora-title p,
+body[data-theme="dark"] .card-title,
+body[data-theme="dark"] .card-title-centered,
+body[data-theme="dark"] .card-side-side-title {
+  color: var(--dark-text) !important;
+}
+
+body[data-theme="dark"] .lista-ancora,
+body[data-theme="dark"] .texto,
+body[data-theme="dark"] .primeira-texto,
+body[data-theme="dark"] .card-text,
+body[data-theme="dark"] .card-text-centered,
+body[data-theme="dark"] .card-side-side-text,
+body[data-theme="dark"] .subtitulo_caixa,
+body[data-theme="dark"] label,
+body[data-theme="dark"] .text-container p,
+body[data-theme="dark"] .resultado-titulo-card {
+  color: var(--dark-muted) !important;
+}
+
+body[data-theme="dark"] .primeira-secao {
+  background-image: linear-gradient(135deg, rgba(30, 30, 30, 0.82), rgba(37, 37, 38, 0.88)), url("/assets/ChatGPT Imagem de fundo.png") !important;
+}
+
+body[data-theme="dark"] .segunda-secao,
+body[data-theme="dark"] .terceira-secao,
+body[data-theme="dark"] .quarta-secao {
+  background: var(--dark-editor) !important;
+}
+
+body[data-theme="dark"] .card,
+body[data-theme="dark"] .card-centered,
+body[data-theme="dark"] .card-centered-end,
+body[data-theme="dark"] .card-side-side,
+body[data-theme="dark"] .calculadora-body,
+body[data-theme="dark"] .caixa {
+  background: var(--dark-surface) !important;
+  border-color: var(--dark-border) !important;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.24) !important;
+}
+
+body[data-theme="dark"] .primeira-botao-branco,
+body[data-theme="dark"] .home-botao {
+  background: var(--dark-surface-raised) !important;
+  border-color: var(--dark-border) !important;
+  color: var(--dark-text) !important;
+}
+
+body[data-theme="dark"] .div_form {
+  background: var(--dark-editor) !important;
+}
+
+body[data-theme="dark"] .div_image {
+  background: linear-gradient(135deg, #173b4a, #263b48 48%, #263b35) !important;
+}
+
+body[data-theme="dark"] .caixinha_mail,
+body[data-theme="dark"] input,
+body[data-theme="dark"] select,
+body[data-theme="dark"] .importar-pdf {
+  background: var(--dark-surface-raised) !important;
+  border-color: var(--dark-border) !important;
+  color: var(--dark-text) !important;
+}
+
+body[data-theme="dark"] input::placeholder {
+  color: #73767c;
+}
+
+body[data-theme="dark"] .calculadora-title p,
+body[data-theme="dark"] .home-botao a {
+  color: var(--dark-text) !important;
+}
+
+body[data-theme="dark"] dialog {
+  background: var(--dark-surface);
+  color: var(--dark-text);
+  border: 1px solid var(--dark-border);
+}
+
+body[data-theme="dark"] .rodape {
+  background: #181818 !important;
+}
+
+body[data-theme="dark"] .sidebar {
+  background: #181818 !important;
+  border-color: var(--dark-border) !important;
+}
+
+body[data-theme="dark"] .sidebar-header,
+body[data-theme="dark"] .sidebar-footer {
+  background: var(--dark-surface) !important;
+  border-color: var(--dark-border) !important;
+}
+
+body[data-theme="dark"] .brand-text strong,
+body[data-theme="dark"] .sidebar-footer strong {
+  color: var(--dark-text) !important;
+}
+
+body[data-theme="dark"] .brand-text span,
+body[data-theme="dark"] .sidebar-footer span,
+body[data-theme="dark"] .links-nav a {
+  color: var(--dark-muted);
+}
+
+body[data-theme="dark"] .links-nav a.active,
+body[data-theme="dark"] .links-nav a:hover {
+  background: #263b48;
+  color: #9cdcfe;
+}
+
+body[data-theme="dark"] main {
+  background-color: var(--dark-editor) !important;
+  background-image: radial-gradient(#2a2d2e 0.65px, transparent 0.65px) !important;
+}
+
+body[data-theme="dark"] .content header,
+body[data-theme="dark"] .summary-card,
+body[data-theme="dark"] .graph,
+body[data-theme="dark"] .registro,
+body[data-theme="dark"] .card {
+  background-color: var(--dark-surface) !important;
+  border-color: var(--dark-border) !important;
+  color: var(--dark-text);
+}
+
+body[data-theme="dark"] .summary-card p,
+body[data-theme="dark"] .summary-card small,
+body[data-theme="dark"] .text-div p,
+body[data-theme="dark"] .text-div-graph p,
+body[data-theme="dark"] .titulo p,
+body[data-theme="dark"] .tabela-vazia,
+body[data-theme="dark"] .tabela-consumos thead th {
+  color: var(--dark-muted) !important;
+}
+
+body[data-theme="dark"] .summary-card strong,
+body[data-theme="dark"] .titulo-registro,
+body[data-theme="dark"] .tabela-consumos {
+  color: var(--dark-text) !important;
+}
+
+body[data-theme="dark"] .tabela-consumos td,
+body[data-theme="dark"] .tabela-consumos th {
+  border-color: var(--dark-border);
+}
+
+body[data-theme="dark"] .botao-paginacao,
+body[data-theme="dark"] .botao-ano,
+body[data-theme="dark"] .botao-cancelar,
+body[data-theme="dark"] .botao-fechar-dialog {
+  background: var(--dark-surface-raised);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+body[data-theme="dark"] .dialog-conta {
+  background: var(--dark-surface) !important;
+}

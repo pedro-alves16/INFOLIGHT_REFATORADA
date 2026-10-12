@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/pages/dashboard/dashboard.css" />
+    <link rel="stylesheet" href="/pages/shared/theme.css" />
     <title>Dashboard - Infolight</title>
   </head>
 
@@ -59,13 +60,19 @@
           <section class="registro">
             <div class="titulo">
               <div class="registro-cabecalho">
-                <h2 class="titulo-registro">Registros mensais</h2>
+                <h2 class="titulo-registro" id="tituloRegistros">Registros mensais</h2>
                 <button class="botao-adicionar-conta" type="button">
                   <span aria-hidden="true">+</span>
                   Adicionar conta
                 </button>
               </div>
               <p>Registre suas contas de luz para acompanhar evolução.</p>
+            </div>
+
+            <div class="seletor-ano" aria-label="Navegação entre anos">
+              <button class="botao-ano" id="anoAnterior" type="button" aria-label="Ano anterior">&lsaquo;</button>
+              <strong id="anoSelecionado" aria-live="polite"></strong>
+              <button class="botao-ano" id="anoProximo" type="button" aria-label="Próximo ano">&rsaquo;</button>
             </div>
 
             <div class="tabela-wrapper">
@@ -116,5 +123,6 @@
 
     <!-- 3. Carrega o script da dashboard como um MÓDULO por último -->
     <script src="/pages/dashboard/dashboard.js" type="module"></script>
+    <script src="/pages/shared/theme.js"></script>
   </body>
 </html>

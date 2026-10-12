@@ -88,6 +88,27 @@ body {
     background-color: var(--cor-fundo);
 }
 
+.div_form > .header {
+    width: min(100%, 430px);
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.div_form > .header img {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+    margin: 0;
+}
+
+.div_form > .header .titulo_fora {
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+}
+
 .div_login {
     width: min(100%, 430px);
 }

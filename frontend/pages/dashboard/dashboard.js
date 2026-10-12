@@ -6,6 +6,10 @@ const paginacaoContas = document.getElementById("paginacaoContas");
 const paginaAnterior = document.getElementById("paginaAnterior");
 const paginaProxima = document.getElementById("paginaProxima");
 const indicadorPagina = document.getElementById("indicadorPagina");
+const anoAnterior = document.getElementById("anoAnterior");
+const anoProximo = document.getElementById("anoProximo");
+const anoSelecionado = document.getElementById("anoSelecionado");
+const tituloRegistros = document.getElementById("tituloRegistros");
 const dialogEyebrow = document.getElementById("dialogEyebrow");
 const dialogTitulo = document.getElementById("dialogTitulo");
 const botaoSalvarConta = document.getElementById("botaoSalvarConta");
@@ -14,9 +18,10 @@ const statusImportacaoPdf = document.getElementById("statusImportacaoPdf");
 const contas = [];
 let contaEmEdicaoId = null;
 
-// Controla a paginação dos registros mensais exibidos na tabela.
+// Cada ano possui no máximo 12 meses e a tabela continua paginada em blocos de 4.
 const contasPorPagina = 4;
 let paginaAtual = 1;
+let anoAtual = new Date().getFullYear();
 
 const nomesBandeiras = { verde: "Verde", amarela: "Amarela", vermelha: "Vermelha" };
 const coresBandeiras = {
@@ -26,10 +31,12 @@ const coresBandeiras = {
 };
 const formatarValor = (valor) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
 const formatarMes = (mes) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date(`${mes}-01T00:00:00`));
+const obterAnosDisponiveis = () => [...new Set(contas.map((conta) => Number(conta.mes.slice(0, 4))))].sort((a, b) => a - b);
 
 // Seleciona os quatro registros da página atual.
 function renderizarTabela() {
-  const ordenadas = [...contas].sort((a, b) => b.mes.localeCompare(a.mes));
+  const contasDoAno = contas.filter((conta) => Number(conta.mes.slice(0, 4)) === anoAtual);
+  const ordenadas = [...contasDoAno].sort((a, b) => b.mes.localeCompare(a.mes)).slice(0, 12);
   const totalPaginas = Math.max(1, Math.ceil(ordenadas.length / contasPorPagina));
   paginaAtual = Math.min(paginaAtual, totalPaginas);
   const inicio = (paginaAtual - 1) * contasPorPagina;
@@ -42,6 +49,11 @@ function renderizarTabela() {
   indicadorPagina.textContent = `Página ${paginaAtual} de ${totalPaginas}`;
   paginaAnterior.disabled = paginaAtual === 1;
   paginaProxima.disabled = paginaAtual === totalPaginas;
+  anoSelecionado.textContent = anoAtual;
+  tituloRegistros.textContent = `Registros mensais de ${anoAtual}`;
+  const anosDisponiveis = obterAnosDisponiveis();
+  anoAnterior.disabled = !anosDisponiveis.some((ano) => ano < anoAtual);
+  anoProximo.disabled = !anosDisponiveis.some((ano) => ano > anoAtual);
 }
 // Fim da seção de paginação dos registros mensais.
 
@@ -49,6 +61,17 @@ const grafico = new Chart(document.getElementById("meuGrafico"), {
   type: "bar",
   data: { labels: [], datasets: [{ label: "Conta de luz (R$)", data: [], backgroundColor: [], borderColor: "#2c9b6b", borderRadius: 6, borderWidth: 1 }] },
   options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#687872", usePointStyle: true, padding: 18 } } }, scales: { x: { grid: { display: false }, ticks: { color: "#687872" } }, y: { beginAtZero: true, grid: { color: "#e6eee9" }, ticks: { color: "#687872" } } } },
+});
+
+document.addEventListener("infolight:themechange", ({ detail }) => {
+  const dark = detail.theme === "dark";
+  const textColor = dark ? "#9da0a6" : "#687872";
+  grafico.options.plugins.legend.labels.color = textColor;
+  grafico.options.scales.x.ticks.color = textColor;
+  grafico.options.scales.y.ticks.color = textColor;
+  grafico.options.scales.y.grid.color = dark ? "#3e3e42" : "#e6eee9";
+  grafico.data.datasets[0].borderColor = dark ? "#4ec9b0" : "#2c9b6b";
+  grafico.update();
 });
 function atualizarResumo() {
   const ordenadas = [...contas].sort((a, b) => b.mes.localeCompare(a.mes));
@@ -67,7 +90,10 @@ function atualizarResumo() {
 function atualizarDashboard() {
   renderizarTabela();
   atualizarResumo();
-  const ordenadas = [...contas].sort((a, b) => a.mes.localeCompare(b.mes));
+  const ordenadas = contas
+    .filter((conta) => Number(conta.mes.slice(0, 4)) === anoAtual)
+    .sort((a, b) => a.mes.localeCompare(b.mes))
+    .slice(0, 12);
   grafico.data.labels = ordenadas.map((conta) => formatarMes(conta.mes));
   grafico.data.datasets[0].data = ordenadas.map((conta) => conta.valor);
   grafico.data.datasets[0].backgroundColor = ordenadas.map((conta) => coresBandeiras[conta.bandeira]);
@@ -83,6 +109,9 @@ async function carregarContas() {
   if (!resposta.ok) return atualizarDashboard();
   const dados = await resposta.json();
   contas.splice(0, contas.length, ...dados.map((conta) => ({ id: conta.id, mes: conta.mes, valor: Number(conta.valor), bandeira: conta.bandeira })));
+  if (contas.length) {
+    anoAtual = Math.max(...contas.map((conta) => Number(conta.mes.slice(0, 4))));
+  }
   atualizarDashboard();
 }
 
@@ -185,10 +214,25 @@ paginaAnterior.addEventListener("click", () => {
   }
 });
 paginaProxima.addEventListener("click", () => {
-  if (paginaAtual < Math.ceil(contas.length / contasPorPagina)) {
+  const contasDoAno = contas.filter((conta) => Number(conta.mes.slice(0, 4)) === anoAtual);
+  if (paginaAtual < Math.ceil(Math.min(contasDoAno.length, 12) / contasPorPagina)) {
     paginaAtual += 1;
     renderizarTabela();
   }
+});
+anoAnterior.addEventListener("click", () => {
+  const anosDisponiveis = obterAnosDisponiveis().filter((ano) => ano < anoAtual);
+  if (!anosDisponiveis.length) return;
+  anoAtual = Math.max(...anosDisponiveis);
+  paginaAtual = 1;
+  atualizarDashboard();
+});
+anoProximo.addEventListener("click", () => {
+  const anosDisponiveis = obterAnosDisponiveis().filter((ano) => ano > anoAtual);
+  if (!anosDisponiveis.length) return;
+  anoAtual = Math.min(...anosDisponiveis);
+  paginaAtual = 1;
+  atualizarDashboard();
 });
 
 // Seção que coleta os dados preenchidos e envia a conta de luz para o backend.
@@ -215,6 +259,9 @@ formConta.addEventListener("submit", async (evento) => {
     }
 
     await carregarContas();
+    anoAtual = Number(dados.get("mes").slice(0, 4));
+    paginaAtual = 1;
+    atualizarDashboard();
     formConta.reset();
   contaEmEdicaoId = null;
     dialogConta.close();
@@ -225,4 +272,3 @@ formConta.addEventListener("submit", async (evento) => {
 // Fim da seção de envio dos dados preenchidos da conta de luz.
 
 carregarContas().catch(() => atualizarDashboard());
-
