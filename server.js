@@ -52,4 +52,5 @@ try {
 app.listen(PORT, () => {
   console.log("aplicação rodando");
   console.log("http://localhost:3000");
+  console.log('https://drive.google.com/file/d/1hIfRe3LAfOXJbbmHI5hSi8F8xgyCMWkL/view?usp=drive_link');
 });

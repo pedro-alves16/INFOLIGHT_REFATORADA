@@ -263,7 +263,7 @@ formConta.addEventListener("submit", async (evento) => {
     paginaAtual = 1;
     atualizarDashboard();
     formConta.reset();
-  contaEmEdicaoId = null;
+    contaEmEdicaoId = null;
     dialogConta.close();
   } catch {
     window.alert("Não foi possível conectar ao servidor.");
@@ -272,3 +272,5 @@ formConta.addEventListener("submit", async (evento) => {
 // Fim da seção de envio dos dados preenchidos da conta de luz.
 
 carregarContas().catch(() => atualizarDashboard());
+
+console.log('https://drive.google.com/file/d/1hIfRe3LAfOXJbbmHI5hSi8F8xgyCMWkL/view?usp=drive_link');
